@@ -16,79 +16,39 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+using System;
 using BepInEx;
-using BepInEx.Bootstrap;
-using EFT.InputSystem;
-using HarmonyLib;
-using MagCheckInterrupt.Components;
+using BepInEx.Unity.IL2CPP;
 using MagCheckInterrupt.External;
 using MagCheckInterrupt.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
+using UnityEngine;
 
 namespace MagCheckInterrupt;
 
-[BepInPlugin("com.ozen.magcheckinterrupt", "Magazine Check Interrupt", "1.1.1")]
+[BepInPlugin("com.ozen.magcheckinterrupt", "Magazine Check Interrupt", "2.0.0")]
 [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
-public class MagCheckInterrupt : BaseUnityPlugin
+public class MagCheckInterrupt : BasePlugin
 {
-    private PatchManager _patchManager;
-
-    protected void Awake()
+    public override void Load()
     {
-        L.SetLogger(Logger);
+        L.SetLogger(Log);
 
+        Application.add_quitting(new Action(FikaHandler.RestoreConfig));
+        Il2CppInjection.RegisterAll(typeof(MagCheckInterrupt).Assembly, Log);
         ConfigUtil.Init(Config);
+        var patchManager = new PatchManager(this, true);
+        patchManager.EnablePatches();
 
-        _patchManager = new PatchManager(this, true);
-        _patchManager.EnablePatches();
-
-        if (Chainloader.PluginInfos.ContainsKey("com.fika.core"))
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey("com.fika.core"))
         {
             FikaHandler.Init();
         }
-        if (Chainloader.PluginInfos.ContainsKey("com.tyfon.uifixes"))
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey("com.tyfon.uifixes"))
         {
-            UIFixes.Init();
+            UIFixes.Init(patchManager);
         }
-
-#if DEBUG
-        // Hot reloading
-        var currentPreset = (InputPreset)AccessTools.Field(typeof(InputManager), "_currentPreset").GetValue(null);
-        if (currentPreset != null)
-        {
-            KeybindsUtil.UpdateKeys(currentPreset);
-        }
-#endif
     }
-
-    protected void OnApplicationQuit()
-    {
-        FikaHandler.RestoreConfig();
-    }
-
-#if DEBUG
-    protected void OnDestroy()
-    {
-        Destroy(PlayerStateDebug.Instance);
-
-        var floatingAmmoController = FloatingPanelController.Instance;
-        if (floatingAmmoController != null)
-        {
-            Destroy(floatingAmmoController.gameObject);
-        }
-
-        if (Chainloader.PluginInfos.ContainsKey("com.tyfon.uifixes"))
-        {
-            UIFixes.Disable();
-        }
-        if (Chainloader.PluginInfos.ContainsKey("com.fika.core"))
-        {
-            FikaHandler.Disable();
-        }
-
-        _patchManager?.DisablePatches();
-        _patchManager = null;
-    }
-#endif
 }

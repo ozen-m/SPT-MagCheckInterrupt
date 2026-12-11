@@ -3,6 +3,8 @@ using Comfort.Common;
 using Diz.LanguageExtensions;
 using EFT;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime.Injection;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MagCheckInterrupt.Utils;
 
 namespace MagCheckInterrupt.Components;
@@ -10,8 +12,11 @@ namespace MagCheckInterrupt.Components;
 /// <summary>
 /// Combines a remove and insert magazine operation
 /// </summary>
-public class SwapReloadOperation(FirearmController controller) : FirearmOperation(controller)
+public class SwapReloadOperation : FirearmOperation
 {
+    public SwapReloadOperation(IntPtr pointer)
+        : base(pointer) { }
+
     private Slot _weaponMagazineSlot;
     private Callback _finishCallback;
     private InsertMagResult _insertMagResult;
@@ -24,6 +29,16 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
     private bool _magInsertedToWeapon;
     private bool _addedAmmoInChamber;
     private bool _ammoRemovedFromChamber;
+
+    protected SwapReloadOperation(IntPtr pointer, FirearmController controller)
+        : base(pointer)
+    {
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor<FirearmOperation>(this, controller);
+    }
+
+    public SwapReloadOperation(FirearmController controller)
+        : this(ClassInjector.DerivedConstructorPointer<SwapReloadOperation>(), controller) { }
 
     /// <summary>
     /// Does both <see cref="PullOutMagOperation"/> and <see cref="InsertMagOperation"/>
@@ -45,7 +60,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         FirearmsAnimator.SetCanReload(true); // True to proceed with the next magazine
         Player.MovementContext.SetBlindFire(0);
         Player.BodyAnimatorCommon.SetFloat(PlayerAnimator.RELOAD_FLOAT_PARAM_HASH, 1f);
-        Controller.bool_1 = true; // Block trigger
+        Controller._isFireBlockedInReload = true; // Block trigger
 
         if (Weapon.IsBeltMachineGun)
         {
@@ -138,7 +153,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         }
 
         // Run insert magazine
-        var insertResult = InsertMagResult.Run(Player.InventoryController, Weapon, Player.ProfileId);
+        var insertResult = InsertMagResult.Run(Player.InventoryController, Weapon, Player.RaidId);
         if (insertResult.Failed)
         {
             L.Error($"MagCheckReloadOperation::OnMagPuttedToRig Insert mag operation failed: {insertResult.Error}");
@@ -197,7 +212,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         _ammoRemovedFromChamber = true;
         if (Weapon.MustBoltBeOpennedForExternalReload && Weapon.MalfState.State == Weapon.EMalfunctionState.Misfire)
         {
-            method_2();
+            RepairMisfire();
             FirearmsAnimator.SetAmmoInChamber(Weapon.ChamberAmmoCount);
             return;
         }
@@ -259,7 +274,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
             !_insertMagResult.HasNewAmmo
             && (
                 Weapon.MalfState.State != Weapon.EMalfunctionState.Misfire
-                || !Weapon.MalfState.IsKnownMalfunction(Player.ProfileId)
+                || !Weapon.MalfState.IsKnownMalfunction(Player.RaidId)
                 || !_insertMagResult.AmmoCompatible
                 || _insertMagResult.Magazine.Count <= 0
             )
@@ -293,7 +308,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         FirearmsAnimator.SetAmmoOnMag(_insertMagResult.Magazine.Count);
         if (Weapon.MalfState.State == Weapon.EMalfunctionState.Misfire)
         {
-            method_2();
+            RepairMisfire();
         }
         if (_insertMagResult.HasNewAmmo)
         {
@@ -311,7 +326,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         FirearmsAnimator.SetInventory(opened);
     }
 
-    public override void HideWeapon(Action onHidden, bool fastDrop, Item nextControllerItem = null)
+    public override void HideWeapon(Il2CppSystem.Action onHidden, bool fastDrop, Item nextControllerItem = null)
     {
         L.Debug("SwapReloadOperation::HideWeapon");
 
@@ -323,7 +338,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         Controller.InitiateOperation<Remove>().Start(onHidden, fastDrop, nextControllerItem);
     }
 
-    public override bool CanChangeLightState(LightsState[] lightsStates)
+    public override bool CanChangeLightState(Il2CppReferenceArray<LightsState> lightsStates)
     {
         return false;
     }
@@ -368,7 +383,7 @@ public class SwapReloadOperation(FirearmController controller) : FirearmOperatio
         // isMalfunction
         if (
             Weapon.MalfState.State == Weapon.EMalfunctionState.Misfire
-            && Weapon.MalfState.IsKnownMalfunction(Player.ProfileId)
+            && Weapon.MalfState.IsKnownMalfunction(Player.RaidId)
             && _insertMagResult.Magazine.Count > 0
             && _insertMagResult.AmmoCompatible
         )

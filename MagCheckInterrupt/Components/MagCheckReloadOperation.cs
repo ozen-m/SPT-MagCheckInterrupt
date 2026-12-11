@@ -1,6 +1,8 @@
-﻿using Comfort.Common;
+﻿using System;
+using Comfort.Common;
 using Diz.LanguageExtensions;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime.Injection;
 using MagCheckInterrupt.External;
 using MagCheckInterrupt.Patches;
 using MagCheckInterrupt.Utils;
@@ -8,8 +10,11 @@ using UnityEngine;
 
 namespace MagCheckInterrupt.Components;
 
-public class MagCheckReloadOperation(FirearmController controller) : UtilityOperation(controller)
+public class MagCheckReloadOperation : UtilityOperation
 {
+    public MagCheckReloadOperation(IntPtr pointer)
+        : base(pointer) { }
+
     private bool _inCheckAnimation;
     private bool _reloadCalled;
     private AddSuboperation _swapAddSuboperation;
@@ -20,6 +25,16 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
     private float _targetSpeed = 1f;
     private SpeedState _animSpeedState = SpeedState.Normal;
     #endregion
+
+    protected MagCheckReloadOperation(IntPtr pointer, FirearmController controller)
+        : base(pointer)
+    {
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor<FirearmOperation>(this, controller);
+    }
+
+    public MagCheckReloadOperation(FirearmController controller)
+        : this(ClassInjector.DerivedConstructorPointer<MagCheckReloadOperation>(), controller) { }
 
 #if DEBUG
     public new void Start(EUtilityType utilityType)
@@ -112,7 +127,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
         }
     }
 
-    public override bool CanStartReload()
+    public override bool CanStartReload(bool checkWeaponMalfunctions = true)
     {
         if (!_inCheckAnimation)
         {
@@ -138,7 +153,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
             Weapon,
             magazine,
             false,
-            Weapon.MalfState.IsKnownMalfunction(Player.ProfileId),
+            Weapon.MalfState.IsKnownMalfunction(Player.RaidId),
             itemAddress
         );
         if (reloadResult.Failed)
@@ -169,7 +184,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
             Weapon,
             magazine,
             true,
-            Weapon.MalfState.IsKnownMalfunction(Player.ProfileId),
+            Weapon.MalfState.IsKnownMalfunction(Player.RaidId),
             null
         );
         if (reloadResult.Failed)

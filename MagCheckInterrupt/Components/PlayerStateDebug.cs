@@ -1,5 +1,5 @@
-﻿using System.Text;
-using EFT;
+﻿using EFT;
+using Il2CppSystem.Text;
 using UnityEngine;
 
 namespace MagCheckInterrupt.Components;

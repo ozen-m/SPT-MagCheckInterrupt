@@ -3,22 +3,17 @@ using EFT.InventoryLogic.Operations;
 using HarmonyLib;
 using MagCheckInterrupt.Components;
 using MagCheckInterrupt.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace MagCheckInterrupt.External;
 
 public static class UIFixes
 {
-    public static void Init()
+    public static void Init(PatchManager manager)
     {
         L.Info("Initializing UI Fixes compatibility");
 
-        new CanExecuteSwapPatch().Enable();
-    }
-
-    public static void Disable()
-    {
-        new CanExecuteSwapPatch().Disable();
+        manager.EnablePatch(new CanExecuteSwapPatch());
     }
 }
 

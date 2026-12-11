@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 using MagCheckInterrupt.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace MagCheckInterrupt.Patches;
 

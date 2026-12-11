@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using EFT.InputSystem;
 using MagCheckInterrupt.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace MagCheckInterrupt.Patches;
 

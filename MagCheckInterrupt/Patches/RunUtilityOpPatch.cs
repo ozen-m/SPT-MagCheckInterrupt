@@ -4,7 +4,7 @@ using EFT.InventoryLogic;
 using MagCheckInterrupt.Components;
 using MagCheckInterrupt.External;
 using MagCheckInterrupt.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace MagCheckInterrupt.Patches;
 

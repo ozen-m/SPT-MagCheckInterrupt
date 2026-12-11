@@ -1,10 +1,11 @@
-﻿using System.Text;
+﻿using System;
 using EFT;
+using Il2CppSystem.Text;
 using UnityEngine;
 
 namespace MagCheckInterrupt.Components;
 
-public class PlayerStateDebug : MonoBehaviour
+public class PlayerStateDebug(IntPtr pointer) : MonoBehaviour(pointer)
 {
     private readonly StringBuilder _debugText = new();
     private bool _init;

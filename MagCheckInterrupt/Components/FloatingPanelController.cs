@@ -1,23 +1,26 @@
 ﻿using System;
-using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
 using EFT.CameraControl;
 using EFT.UI;
-using HarmonyLib;
+using Il2CppSystem.Threading.Tasks;
 using MagCheckInterrupt.Patches;
 using MagCheckInterrupt.Utils;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 
 namespace MagCheckInterrupt.Components;
 
 public class FloatingPanelController : MonoBehaviour
 {
+    public FloatingPanelController(IntPtr pointer)
+        : base(pointer) { }
+
     private AmmoCountPanel _panel;
     private Transform _panelTransform;
     private Transform _magazineTransform;
     private Transform _cameraTransform;
-    private Action<Task> _onFinish;
+    private Il2CppSystem.Action<Task> _onFinish;
 
     public static FloatingPanelController Instance
     {
@@ -38,12 +41,12 @@ public class FloatingPanelController : MonoBehaviour
         var controllerObject = new GameObject(nameof(FloatingPanelController));
         controllerObject.transform.SetParent(localPlayer.transform);
 
-        var canvasObject = new GameObject(nameof(Canvas), typeof(RectTransform), typeof(Canvas));
+        var canvasObject = new GameObject(nameof(Canvas), typeof(RectTransform).ToIl2Cpp(), typeof(Canvas).ToIl2Cpp());
         canvasObject.transform.SetParent(controllerObject.transform, false);
 
         var canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
-        canvas.worldCamera = CameraManager.Instance._camera;
+        canvas.worldCamera = CameraManager.Instance.Camera;
 
         var canvasTransform = canvas.transform;
         canvasTransform.localScale = Vector3.one * 0.000375f;
@@ -58,8 +61,8 @@ public class FloatingPanelController : MonoBehaviour
         var controller = controllerObject.AddComponent<FloatingPanelController>();
         controller._panelTransform = panelTransform;
         controller._panel = panel;
-        controller._cameraTransform = CameraManager.Instance._camera.transform;
-        controller._onFinish = controller.AnimationFinished; // Cache the action
+        controller._cameraTransform = CameraManager.Instance.Camera.transform;
+        controller._onFinish = new Action<Task>(controller.AnimationFinished); // Cache the action
         controller.gameObject.SetActive(false);
 
         return controller;
@@ -101,23 +104,23 @@ public class FloatingPanelController : MonoBehaviour
     public void Show(string message, string details = null)
     {
         _panel.ShowGameObject();
-        if (_animationField(_panel) == null)
+        if (_panel._animation == null)
         {
-            _animationField(_panel) = _panel.gameObject.GetComponent<BattleUIComponentAnimation>();
+            _panel._animation = _panel.gameObject.GetComponent<BattleUIComponentAnimation>();
         }
         _panel._ammoCount.text = message;
         _panel._ammoDetails.gameObject.SetActive(details != null);
         _panel._ammoDetails.text = details;
-        _ = _animationField(_panel).Show(false);
+        _ = _panel._animation.Show(false);
     }
 
     public void Hide()
     {
-        if (_animationField(_panel) == null)
+        if (_panel._animation == null)
         {
             return;
         }
-        _ = _animationField(_panel).Hide().ContinueWith(_onFinish, TaskScheduler.Current);
+        _ = _panel._animation.Hide().ContinueWith(_onFinish, TaskScheduler.Current);
     }
 
     private void AnimationFinished(Task _)
@@ -125,9 +128,4 @@ public class FloatingPanelController : MonoBehaviour
         gameObject.SetActive(false);
         _magazineTransform = null;
     }
-
-    private static readonly AccessTools.FieldRef<AmmoCountPanel, BattleUIComponentAnimation> _animationField = AccessTools.FieldRefAccess<
-        AmmoCountPanel,
-        BattleUIComponentAnimation
-    >("_animation");
 }

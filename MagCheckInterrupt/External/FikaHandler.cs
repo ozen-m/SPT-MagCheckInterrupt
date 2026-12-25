@@ -1,6 +1,5 @@
 ﻿using System;
 using BepInEx.Configuration;
-using Comfort.Common;
 using EFT;
 using EFT.Communications;
 using Fika.Core.Main.Components;
@@ -62,7 +61,7 @@ public static class FikaHandler
     /// <seealso cref="ReloadMagPacket.Execute"/>
     public static void SendReloadCalledPacket()
     {
-        var networkManager = Singleton<IFikaNetworkManager>.Instance;
+        var networkManager = FikaGlobals.NetworkManager;
         if (networkManager is null)
         {
             return;
@@ -80,7 +79,7 @@ public static class FikaHandler
     /// <seealso cref="MagCheckReloadOperation.SetTriggerPressed"/>
     public static void SendTriggerPressedPacket()
     {
-        var networkManager = Singleton<IFikaNetworkManager>.Instance;
+        var networkManager = FikaGlobals.NetworkManager;
         if (networkManager is null)
         {
             return;
@@ -129,7 +128,7 @@ public static class FikaHandler
 
         L.Info($"Peer connected, sending config to peer {eventArgs.Peer.Id}");
         var packet = new ConfigPacket(_cachedConfigValues);
-        Singleton<FikaServer>.Instance.SendDataToPeer(ref packet, DeliveryMethod.ReliableUnordered, eventArgs.Peer);
+        FikaGlobals.NetworkManager.SendDataToPeer(ref packet, DeliveryMethod.ReliableUnordered, eventArgs.Peer);
     }
 
     private static void OnRaidStarted(FikaRaidStartedEvent ev)
@@ -188,7 +187,7 @@ public static class FikaHandler
     {
         _cachedConfigValues = ConfigUtil.GetConfigValues(_cachedConfigValues);
         var packet = new ConfigPacket(_cachedConfigValues);
-        Singleton<FikaServer>.Instance.SendData(ref packet, DeliveryMethod.ReliableUnordered, true);
+        FikaGlobals.NetworkManager.SendData(ref packet, DeliveryMethod.ReliableUnordered, true);
     }
 
     private static void OnGameEnded(FikaGameEndedEvent eventArgs)

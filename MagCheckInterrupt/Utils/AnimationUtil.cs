@@ -118,7 +118,8 @@ public static class AnimationUtil
         }
         if (HashLookup.TryGetReloadOutHash(currentStateHash, isFast, out reloadOutHash))
         {
-            return true;
+            // TOZ-106 and AA-12 have no "RELOAD OUT ALL". A crossfade to a missing state does nothing, so the reload would never finish
+            return unityAnimator._animator.HasState(FirearmsAnimator.HANDS_LAYER_INDEX, reloadOutHash);
         }
 
         L.Error(

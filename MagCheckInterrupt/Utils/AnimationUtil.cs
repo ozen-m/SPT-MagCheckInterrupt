@@ -116,16 +116,14 @@ public static class AnimationUtil
             reloadOutHash = HashLookup.ChamberCatchReloadStartHash;
             return false;
         }
-        if (HashLookup.TryGetReloadOutHash(currentStateHash, isFast, out reloadOutHash))
+        if (HashLookup.TryGetReloadOutHash(unityAnimator._animator, isFast, out reloadOutHash))
         {
-            // TOZ-106 and AA-12 have no "RELOAD OUT ALL". A crossfade to a missing state does nothing, so the reload would never finish
-            return unityAnimator._animator.HasState(FirearmsAnimator.HANDS_LAYER_INDEX, reloadOutHash);
+            return true;
         }
 
         L.Error(
             $"Unsupported mag check hash: {AnimationControllerStatesTable.GetAnimStateByNameHash(currentStateHash)} ({currentStateHash}) (isFast: {isFast}) for weapon: {weapon?.ToFullString()}"
         );
-        reloadOutHash = -1;
         return false;
     }
 

@@ -33,6 +33,14 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
 
     public override void Update(float deltaTime)
     {
+        // Runs the 2.5 s watchdog of UtilityOperation, which ends the operation when the animation events never come
+        base.Update(deltaTime);
+        if (State == EOperationState.Finished)
+        {
+            FirearmsAnimator.SetAnimationSpeed(1f);
+            return;
+        }
+
         // Some weapons don't immediately start with the check animation
         if (!_inCheckAnimation)
         {

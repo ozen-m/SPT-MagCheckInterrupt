@@ -17,7 +17,7 @@ public class MagCheckReloadOperation : UtilityOperation
 
     private bool _inCheckAnimation;
     private bool _reloadCalled;
-    private AddSuboperation _swapAddSuboperation;
+    private RemoveSuboperation _swapRemoveSuboperation;
     private AmmoDetailsState _ammoDetailsState = AmmoDetailsState.NotShown;
 
     #region Slow Down Animation Fields
@@ -102,7 +102,7 @@ public class MagCheckReloadOperation : UtilityOperation
     {
         _inCheckAnimation = false;
         _reloadCalled = false;
-        _swapAddSuboperation = null;
+        _swapRemoveSuboperation = null;
         _ammoDetailsState = AmmoDetailsState.NotShown;
         _currentSpeed = 1f;
         _targetSpeed = 1f;
@@ -204,7 +204,7 @@ public class MagCheckReloadOperation : UtilityOperation
     /// UI Fixes' reload in place feature uses a SwapOperation.
     /// This override handles that swap.
     ///
-    /// Flow is AddSuboperation -> RemoveSuboperation (1) -> RemoveSuboperation (2).
+    /// Flow is RemoveSuboperation -> AddSuboperation (1) -> AddSuboperation (2).
     /// </summary>
     public override void Execute(IInventoryOperation operation, Callback callback)
     {
@@ -214,13 +214,13 @@ public class MagCheckReloadOperation : UtilityOperation
             return;
         }
 
-        // RemoveSuboperation (2) - Insert magazine operation
+        // AddSuboperation (2) - Insert magazine operation
         if (oneItemOperation.To1 is not null && oneItemOperation.To1.IsChildOf(Weapon))
         {
             L.Debug("MagCheckReloadOperation::Execute Insert mag operation");
             FirearmsAnimator.SetAnimationSpeed(1f);
 
-            if (_swapAddSuboperation is null)
+            if (_swapRemoveSuboperation is null)
             {
                 // Should not be null at this point, rollback the swap operation
                 L.Error("MagCheckReloadOperation::Execute Something unexpected happened while swapping magazines!");
@@ -231,20 +231,24 @@ public class MagCheckReloadOperation : UtilityOperation
             State = EOperationState.Finished;
             Controller
                 .InitiateOperation<SwapReloadOperation>()
-                .Start((Magazine)_swapAddSuboperation._item, (Slot)_swapAddSuboperation._to.Container, callback);
+                .Start((Magazine)_swapRemoveSuboperation._item, (Slot)_swapRemoveSuboperation._from.Container, callback);
             return;
         }
 
-        // AddSuboperation - Remove magazine operation
-        if (oneItemOperation.From1 is not null && oneItemOperation.From1.IsChildOf(Weapon) && oneItemOperation is AddSuboperation removeOp)
+        // RemoveSubOperation - Remove magazine operation
+        if (
+            oneItemOperation.From1 is not null
+            && oneItemOperation.From1.IsChildOf(Weapon)
+            && oneItemOperation is RemoveSuboperation removeOp
+        )
         {
             L.Debug("MagCheckReloadOperation::Execute Remove mag operation...skipped");
-            _swapAddSuboperation = removeOp;
+            _swapRemoveSuboperation = removeOp;
             callback.Succeed();
             return;
         }
 
-        // RemoveSuboperation (1)
+        // AddSuboperation (1) - Add previous magazine to rig
         callback.Succeed();
     }
 

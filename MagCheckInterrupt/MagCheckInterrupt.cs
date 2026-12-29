@@ -27,7 +27,7 @@ using UnityEngine;
 
 namespace MagCheckInterrupt;
 
-[BepInPlugin("com.ozen.magcheckinterrupt", "Magazine Check Interrupt", "2.0.0")]
+[BepInPlugin("com.ozen.magcheckinterrupt", "Magazine Check Interrupt", "2.0.1")]
 [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 public class MagCheckInterrupt : BasePlugin

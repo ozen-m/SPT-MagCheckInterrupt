@@ -51,6 +51,10 @@ public class MagCheckInterrupt : BaseUnityPlugin
         {
             UIFixes.Init();
         }
+        if (Chainloader.PluginInfos.ContainsKey("com.janky.hollywoodcam"))
+        {
+            HollywoodCam.Init();
+        }
 
 #if DEBUG
         // Hot reloading

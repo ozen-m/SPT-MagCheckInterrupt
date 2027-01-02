@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
+using EFT;
 using EFT.Communications;
 using UnityEngine;
 
@@ -243,5 +244,14 @@ public static class ConfigUtil
         }
 
         return configValues;
+    }
+
+    /// <summary>
+    /// Mods can change the player's view other than first person (e.g. HollywoodCam, assuming they set <see cref="Player.PointOfView"/>),
+    /// so only use floating ammo details when in FPV.
+    /// </summary>
+    public static bool UsingFloatingAmmo(Player player)
+    {
+        return FloatingAmmoDetails.Value && player.FirstPersonPointOfView;
     }
 }

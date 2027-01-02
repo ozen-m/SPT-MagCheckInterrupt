@@ -29,13 +29,14 @@ public class AmmoDetailsPatch : ModulePatch
         bool foldingMechanimWeapon
     )
     {
+        _lastAmmoDetails = new AmmoDetails(ammoCount, maxAmmoCount, mastering, details, foldingMechanimWeapon);
+
         // Show for stationary weapons
         if (__instance.Player.MovementContext._stationaryWeapon != null)
         {
             return true;
         }
 
-        _lastAmmoDetails = new AmmoDetails(ammoCount, maxAmmoCount, mastering, details, foldingMechanimWeapon);
         return false;
     }
 

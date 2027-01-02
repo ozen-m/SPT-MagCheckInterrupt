@@ -8,7 +8,7 @@
     <DebugSymbols>false</DebugSymbols>
 
     <RootNamespace>MagCheckInterrupt.Net</RootNamespace>
-    <Version>2.0.1</Version>
+    <Version>2.0.2</Version>
     <Authors>ozen</Authors>
     <AssemblyName>$(Authors).$(RootNamespace)</AssemblyName>
     <RepositoryUrl>https://github.com/ozen-m/SPT-MagCheckInterrupt</RepositoryUrl>

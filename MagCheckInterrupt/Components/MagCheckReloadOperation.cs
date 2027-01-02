@@ -57,7 +57,7 @@ public class MagCheckReloadOperation : UtilityOperation
 
         var normalizedTime = FirearmsAnimator.GetHandsNormalizedTime();
 
-        if (Player.FirstPersonPointOfView)
+        if (Player.IsYourPlayer)
         {
             switch (_ammoDetailsState)
             {
@@ -67,7 +67,7 @@ public class MagCheckReloadOperation : UtilityOperation
                     _ammoDetailsState = AmmoDetailsState.Shown;
                     break;
                 case AmmoDetailsState.Shown when normalizedTime >= ConfigUtil.ReloadWindowEnd.Value:
-                    if (ConfigUtil.FloatingAmmoDetails.Value)
+                    if (FloatingPanelController.Instance.isActiveAndEnabled)
                     {
                         // Hide only when using floating panel
                         FloatingPanelController.Instance.Hide();
@@ -116,7 +116,7 @@ public class MagCheckReloadOperation : UtilityOperation
     {
         base.OnUtilityOperationStartEvent();
 
-        if (!Player.FirstPersonPointOfView || ConfigUtil.ReloadMode.Value != KeybindsUtil.EReloadMode.Press)
+        if (!Player.IsYourPlayer || ConfigUtil.ReloadMode.Value != KeybindsUtil.EReloadMode.Press)
         {
             return;
         }
@@ -303,7 +303,7 @@ public class MagCheckReloadOperation : UtilityOperation
 
         base.OnIdleStartEvent();
 
-        if (!Player.FirstPersonPointOfView)
+        if (!Player.IsYourPlayer)
         {
             return;
         }

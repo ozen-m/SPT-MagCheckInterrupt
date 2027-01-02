@@ -9,7 +9,7 @@ public static class AnimationUtil
 {
     public static void ShowAmmoDetails(FirearmController controller)
     {
-        if (ConfigUtil.FloatingAmmoDetails.Value)
+        if (ConfigUtil.UsingFloatingAmmo(controller._player))
         {
             FloatingPanelController.Instance.ShowAmmoDetails(controller);
         }
@@ -21,7 +21,7 @@ public static class AnimationUtil
 
     public static void HideAmmoDetails()
     {
-        if (ConfigUtil.FloatingAmmoDetails.Value)
+        if (FloatingPanelController.Instance.isActiveAndEnabled)
         {
             FloatingPanelController.Instance.Hide();
         }

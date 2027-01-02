@@ -52,7 +52,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
                     _ammoDetailsState = AmmoDetailsState.Shown;
                     break;
                 case AmmoDetailsState.Shown when normalizedTime >= ConfigUtil.ReloadWindowEnd.Value:
-                    if (ConfigUtil.FloatingAmmoDetails.Value)
+                    if (FloatingPanelController.Instance.isActiveAndEnabled)
                     {
                         // Hide only when using floating panel
                         FloatingPanelController.Instance.Hide();

@@ -3,7 +3,6 @@ using Comfort.Common;
 using EFT;
 using EFT.UI;
 using HarmonyLib;
-using MagCheckInterrupt.External;
 using SPT.Reflection.Patching;
 
 namespace MagCheckInterrupt.Patches;
@@ -34,12 +33,6 @@ public class AmmoDetailsPatch : ModulePatch
 
         // Show for stationary weapons
         if (__instance.Player.MovementContext._stationaryWeapon != null)
-        {
-            return true;
-        }
-
-        // HollywoodCam sets Player.PointOfView to third person, so our call to show ammo details is skipped
-        if (HollywoodCam.IsPresent)
         {
             return true;
         }

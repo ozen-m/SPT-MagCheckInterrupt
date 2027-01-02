@@ -33,7 +33,7 @@ public class RunUtilityOpPatch : ModulePatch
         if (!WeaponUsesExternalMag(__instance.Weapon))
         {
             // Show ammo details since we skip it through `AmmoDetailsPatch`
-            if (__instance.Player.FirstPersonPointOfView)
+            if (__instance.Player.IsYourPlayer)
             {
                 AmmoDetailsPatch.ShowLastAmmoDetails();
             }

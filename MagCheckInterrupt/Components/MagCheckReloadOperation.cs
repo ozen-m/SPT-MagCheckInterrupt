@@ -42,7 +42,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
 
         var normalizedTime = FirearmsAnimator.GetHandsNormalizedTime();
 
-        if (Player.FirstPersonPointOfView)
+        if (Player.IsYourPlayer)
         {
             switch (_ammoDetailsState)
             {
@@ -101,7 +101,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
     {
         base.OnUtilityOperationStartEvent();
 
-        if (!Player.FirstPersonPointOfView || ConfigUtil.ReloadMode.Value != KeybindsUtil.EReloadMode.Press)
+        if (!Player.IsYourPlayer || ConfigUtil.ReloadMode.Value != KeybindsUtil.EReloadMode.Press)
         {
             return;
         }
@@ -284,7 +284,7 @@ public class MagCheckReloadOperation(FirearmController controller) : UtilityOper
 
         base.OnIdleStartEvent();
 
-        if (!Player.FirstPersonPointOfView)
+        if (!Player.IsYourPlayer)
         {
             return;
         }

@@ -59,7 +59,7 @@ public static class AnimationUtil
 
         DoReloadCrossfade(operation, wrapper, isFast, isSwap);
 
-        if (!operation.Player.FirstPersonPointOfView)
+        if (!operation.Player.IsYourPlayer)
         {
             return;
         }
